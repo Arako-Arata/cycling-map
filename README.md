@@ -2,7 +2,7 @@
 **URL**: https://cycling-map-three.vercel.app/
 
 ## これはなに？
-- ODPTを通じて公開されているHELLO CYCLINGのGBFSデータを取得し，ポートの状況を地図上で確認できるWeb地図です。
+- ODPTを通じて公開されているHELLO CYCLINGとNOLL(旧: ドコモバイクシェア)のGBFSデータを取得し，ポートの状況を地図上で確認できるWeb地図です。
 <br>
 
 ## できること
@@ -28,7 +28,6 @@
 
 
 
-
 ## 技術スタック
 | カテゴリ | 使用技術 |
 | :--- | :--- |
@@ -40,12 +39,17 @@
 - BFFによるデータ統合とキャッシュ制御: Vercel Serverless Functions上でステーション情報と空き状況のデータを結合してGeoJSON化しているほか，stale-while-revalidateを用いて負荷軽減を行っています。
 - JSONの軽量化: GeoJSONのキーを短縮することで，全国約15,000ポートのデータサイズを3.9MBから3.6MBに削減しました。
 
+## 改善したいところ
+- 相互乗り入れポートの重複表示を避けたい
+<br>-> ナンバリングなど微妙な表記揺れに対応しつつ，ポップアップが被らないようにしたいです。
+
 ## 使用データ
-- GBFS: 
-[OpenStreet株式会社 / 公共交通オープンデータ協議会(HELLO CYCLING)](https://ckan.odpt.org/dataset/c_bikeshare_gbfs-openstreet)
+- GBFS: <br>
+[OpenStreet株式会社 / 公共交通オープンデータ協議会(HELLO CYCLING)](https://ckan.odpt.org/dataset/c_bikeshare_gbfs-openstreet)<br>
+[株式会社ドコモ・バイクシェア / 公共交通オープンデータ協議会](https://ckan.odpt.org/ja/organization/d-bikeshare)
 - OpenStreetMap: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 - 淡色地図: [国土地理院 地理院タイル](https://maps.gsi.go.jp/development/ichiran.html)
 
 ## 免責事項
 - 地図上に表示されるポートの空き状況は，実際の現地状況と異なる場合があります。
-- このアプリはHELLO CYCLINGの非公式ビューアです。
+- このアプリはHELLO CYCLINGおよびNOLLの非公式ビューアです。

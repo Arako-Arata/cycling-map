@@ -32,12 +32,22 @@ const map = new maplibregl.Map({
           '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
       },
       // ports source
-      ports: {
+      HCports: {
         type: 'geojson',
-        data: 'api/stations',
+        data: 'api/hellocycling',
         attribution:
           '&copy; <a href="https://ckan.odpt.org/dataset/c_bikeshare_gbfs-openstreet">OpenStreet株式会社 / 公共交通オープンデータ協議会</a>',
       },
+
+      Dports: {
+        type: 'geojson',
+        data: 'api/docomo',
+        attribution:
+          '&copy; <a href="https://ckan.odpt.org/ja/organization/d-bikeshare">株式会社ドコモ・バイクシェア / 公共交通オープンデータ協議会</a>',
+      },
+
+
+
       route: {
         type: 'geojson',
         data: {
@@ -69,10 +79,10 @@ const map = new maplibregl.Map({
         type: 'raster',
         paint: { 'raster-opacity': 0.5 },
       },
-      // 返却可能台数
+      // HC返却可能台数
       {
-        id: 'points-layer-return',
-        source: 'ports',
+        id: 'HCpoints-layer-return',
+        source: 'HCports',
         type: 'circle',
         filter: ['<', 0, ['get', 'd']],
         layout: {
@@ -132,10 +142,73 @@ const map = new maplibregl.Map({
         },
       },
 
-      // 利用可能台数
+      // D返却可能台数
       {
-        id: 'points-layer-rent',
-        source: 'ports',
+        id: 'Dpoints-layer-return',
+        source: 'Dports',
+        type: 'circle',
+        filter: ['<', 0, ['get', 'd']],
+        layout: {
+          visibility: 'visible',
+        },
+        paint: {
+          'circle-color': '#fff',
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            5,
+            2,
+            14,
+            6,
+          ],
+
+          'circle-stroke-width': 1.1,
+          'circle-stroke-color': '#94a3b8',
+
+          // P178
+          'circle-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8,
+            0,
+            9,
+            0.1,
+            11,
+            0.5,
+            12,
+            0.9,
+            13, //level
+            1.0, //100%
+          ],
+
+          'circle-stroke-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8,
+            0,
+            9,
+            0.1,
+            11,
+            0.5,
+            12,
+            0.9,
+            13, //level
+            1.0, //100%
+          ],
+
+          // p213 5.2.3.
+
+
+        },
+      },
+
+      // HC利用可能台数
+      {
+        id: 'HCpoints-layer-rent',
+        source: 'HCports',
         type: 'circle',
         filter: ['<', 0, ['get', 'b']],
         layout: {
@@ -194,10 +267,74 @@ const map = new maplibregl.Map({
 
         },
       },
+
+      // D利用可能台数
+      {
+        id: 'Dpoints-layer-rent',
+        source: 'Dports',
+        type: 'circle',
+        filter: ['<', 0, ['get', 'b']],
+        layout: {
+          visibility: 'visible',
+        },
+        paint: {
+          'circle-color': '#e2040a',
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            5,
+            2,
+            14,
+            6,
+          ],
+
+          'circle-stroke-width': 1.1,
+          'circle-stroke-color': '#fff',
+
+          // P178
+          'circle-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8,
+            0,
+            9,
+            0.1,
+            11,
+            0.5,
+            12,
+            0.9,
+            13, //level
+            1.0, //100%
+          ],
+
+          'circle-stroke-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8,
+            0,
+            9,
+            0.1,
+            11,
+            0.5,
+            12,
+            0.9,
+            13, //level
+            1.0, //100%
+          ],
+
+          // p213 5.2.3.
+
+
+        },
+      },
+
       // P174 ヒートマップ
       {
         id: 'points-heatmap-layer',
-        source: 'ports',
+        source: 'HCports',
         type: 'heatmap',
         maxzoom: 12,
         layout: {
@@ -246,14 +383,17 @@ map.on('load', () => {
       'Tanshoku-layer': '淡色地図',
     },
     overLayers: {
-      'points-layer-rent': '利用可能台数',
-      'points-layer-return': '返却可能台数',
-      'points-heatmap-layer': 'ポートのヒートマップ'
+      'HCpoints-layer-rent': 'HC利用可能台数',
+      'HCpoints-layer-return': 'HC返却可能台数',
+      'Dpoints-layer-rent': 'D利用可能台数',
+      'Dpoints-layer-return': 'D返却可能台数',
+      'points-heatmap-layer': 'HCポートのヒートマップ',
+      'route-layer': '最寄りポートまでの直線'
     },
   });
   map.addControl(opacity, 'top-left');
   // まとめてチェック
-  const checkLayers = ['points-layer-rent','points-layer-return','points-heatmap-layer'];
+  const checkLayers = ['HCpoints-layer-rent', 'HCpoints-layer-return', 'points-heatmap-layer', 'Dpoints-layer-rent', 'Dpoints-layer-return', 'route-layer'];
   checkLayers.forEach(id => {
     document.getElementById(id)?.click();
   })
@@ -261,10 +401,10 @@ map.on('load', () => {
 
 
 
-// P153 4-2-8 と P221 5-2-4 ポップアップ
+// (HC) P153 4-2-8 と P221 5-2-4 ポップアップ
 map.on('click', (e) => {
   const features = map.queryRenderedFeatures(e.point, {
-    layers: ['points-layer-rent', 'points-layer-return'],
+    layers: ['HCpoints-layer-rent', 'HCpoints-layer-return'],
   });
   if (features.length === 0) return;
   const feature = features[0];
@@ -279,7 +419,7 @@ map.on('click', (e) => {
 
 
     .setHTML(
-      `
+      `   <div style="font-weight:300; background-color: #f8bf02; color:#fff;">HELLO CYCLING</div>
     <div style="font-weight:1000; font-size: 1rem;">${feature.properties.n
       }</div>
 
@@ -297,10 +437,43 @@ map.on('click', (e) => {
 
 });
 
+// (D) P153 4-2-8 と P221 5-2-4 ポップアップ
+map.on('click', (e) => {
+  const features = map.queryRenderedFeatures(e.point, {
+    layers: ['Dpoints-layer-rent', 'Dpoints-layer-return'],
+  });
+  if (features.length === 0) return;
+  const feature = features[0];
+
+  // GoogleMaps検索の準備
+  const [lng, lat] = feature.geometry.coordinates;
+  const portscoordinates = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  const portsroute = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+  const popup = new maplibregl.Popup()
+    .setLngLat(feature.geometry.coordinates)
+
+
+    .setHTML(
+      `
+      <div style="font-weight:300; background-color: #e2040a; color:#fff;">NOLL</div>
+    <div style=" font-weight:1000; font-size: 1rem;">
+      <a href = "${portscoordinates}" target="_blank" rel="noopener noreferrer">${feature.properties.n}</a></div>
+
+      <div style="font-weight:450; font-size: 0.5rem;">
+      <a href = "${portsroute}" target="_blank" rel="noopener noreferrer">ポートまでの経路</a></div>
+
+    <div style="font-weight:600; font-size: 0.7rem;">貸出可能: ${feature.properties.b} 台</div>
+    <div style="font-weight:600; font-size: 0.7rem;">返却可能: ${feature.properties.d} 台</div> 
+      `
+    )
+    .addTo(map);
+});
+
 // P221 5-2-4 マウスポインタの見た目
 map.on('mousemove', (e) => {
   const features = map.queryRenderedFeatures(e.point, {
-    layers: ['points-layer-rent', 'points-layer-return'],
+    layers: ['HCpoints-layer-rent', 'HCpoints-layer-return', 'Dpoints-layer-rent', 'Dpoints-layer-return'],
   });
   if (features.length > 0) {
     map.getCanvas().style.cursor = 'pointer';
@@ -326,7 +499,7 @@ geolocationControl.on('geolocate', (e) => {
 });
 
 const getNearestFeature = (longitude, latitude) => {
-  const features = map.querySourceFeatures('ports', {
+  const features = map.querySourceFeatures('HCports', {
     filter: ['<', 0, ['get', 'b']],
   });
   if (features.length === 0) return null;
