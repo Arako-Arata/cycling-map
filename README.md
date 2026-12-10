@@ -53,6 +53,9 @@
 - OpenStreetMap: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 - 淡色地図: [国土地理院 地理院タイル](https://maps.gsi.go.jp/development/ichiran.html)
 
+## 参考書籍
+井口 奏大 2023. 『[現場のプロがわかりやすく教える 位置情報エンジニア養成講座](https://www.shuwasystem.co.jp/book/9784798068923.html)』秀和システム.
+
 ## 免責事項
 - 地図上に表示されるポートの空き状況は，実際の現地状況と異なる場合があります。
 - このアプリはHELLO CYCLINGおよびNOLLの非公式ビューアです。
